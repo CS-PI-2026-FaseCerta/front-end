@@ -10,6 +10,13 @@ class ServiceOrdersService extends BaseService {
         return response.data;
     }
 
+    async listServiceOrders({ page = 1, limit = 10, numeroOs, status } = {}) {
+        const response = await this.api.get(this.endPoint, {
+            params: { page, limit, ...(numeroOs ? { numeroOs } : {}), ...(status ? { status } : {}) },
+        });
+        return response.data;
+    }
+
     async getServiceOrderById(id) {
         const response = await this.api.get(`${this.endPoint}/${id}`);
         return response.data;

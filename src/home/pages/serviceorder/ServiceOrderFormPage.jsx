@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
     useNavigate,
     useParams,
@@ -9,11 +9,19 @@ import {
     FaArrowLeft,
     FaChevronDown,
     FaChevronRight,
-    FaCreditCard,
     FaPlus,
 } from "react-icons/fa";
 
 import CustomerSelectionModal from "./components/CustomerSelectionModal";
+import RegisterCustomerModal from "../../../form/pages/registercustomer/RegisterCustomerModal";
+import ServicesModal from "./components/ServicesModal";
+import DiscountModal from "./components/DiscountModal";
+import PaymentConditionModal from "./components/PaymentConditionModal";
+import PaymentMethodsModal from "./components/PaymentMethodsModal";
+import Modal from "../../../global/components/modal/Modal";
+import useServiceOrder from "./useServiceOrder";
+import useOrderExitGuard from "./useOrderExitGuard";
+import { formatMoney, moneyCents, previewOrder, validateOrder, STATUS_LABELS, PAYMENT_METHODS } from "./serviceOrderModel";
 
 import "./ServiceOrderFormPage.css";
 
@@ -24,32 +32,31 @@ const ServiceOrderFormPage = () => {
 
     const isEditMode = Boolean(id);
 
-    const [serviceOrder, setServiceOrder] = useState({
-        customer: null,
-        services: [],
-        discount: null,
-        paymentCondition: null,
-        paymentMethods: [],
-    });
-
-    const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
-
+    const { order: serviceOrder, loading, saving, error, loadError, success, editable,
+        dirty, updateSegment, save, reload } = useServiceOrder(id);
+    const [activeModal, setActiveModal] = useState(null);
+    const allowNavigation = useRef(false);
+    const blocker = useOrderExitGuard(dirty || saving, allowNavigation);
+    const readOnly = !editable;
+    const unavailable = loading || saving || Boolean(loadError);
+    const preview = previewOrder(serviceOrder);
+    const financial = serviceOrder.official || preview;
+    const validationErrors = validateOrder(serviceOrder);
+    const confirm = (segment) => (value) => { updateSegment(segment, value); setActiveModal(null); };
     const handleBack = () => {
-        if (location.key === "default") {
-            navigate("/pedidos", { replace: true });
-            return;
-        }
-
-        navigate(-1);
+        if (location.key === "default") navigate("/pedidos", { replace: true });
+        else navigate(-1);
     };
-
-    const handleCustomerSelect = (customer) => {
-        setServiceOrder((current) => ({
-            ...current,
-            customer,
-        }));
-
-        setIsCustomerModalOpen(false);
+    const handleSave = async () => {
+        const savedId = await save();
+        if (savedId && !isEditMode) {
+            allowNavigation.current = true;
+            navigate('/os/' + savedId + '/editar', { replace: true, state: { orderSaved: true } });
+        }
+    };
+    const handleCustomerCreated = (customer) => {
+        if (customer?.id) updateSegment("customer", customer);
+        else setActiveModal("customer");
     };
 
     return (
@@ -68,7 +75,13 @@ const ServiceOrderFormPage = () => {
                     <h1>Ordem de Serviço</h1>
                 </header>
 
-                <div className="service-order-form-page__content">
+                <div className="service-order-form-page__content" aria-busy={loading || saving}>
+                    {loading && <p role="status">Carregando ordem de serviço...</p>}
+                    {loadError && <div role="alert" className="service-order-feedback--error"><p>{loadError}</p><button type="button" onClick={reload}>Tentar novamente</button></div>}
+                    {!loading && !loadError && isEditMode && <p>OS {serviceOrder.numeroOs} · {STATUS_LABELS[serviceOrder.status] || serviceOrder.status}</p>}
+                    {!loading && !loadError && readOnly && <p role="status">Edição comercial indisponível para o status atual. Os detalhes estão disponíveis para consulta.</p>}
+                    {(success || location.state?.orderSaved) && !dirty && !loading && !loadError && <p role="status">{success || "Ordem de serviço salva com sucesso."}</p>}
+                    {error && <p role="alert" className="service-order-feedback--error">{error}</p>}
                     <section className="service-order-section">
                         <div className="service-order-section__heading">
                             <label htmlFor="service-order-type">
@@ -103,8 +116,8 @@ const ServiceOrderFormPage = () => {
                             <button
                                 type="button"
                                 className="service-order-text-button"
-                                disabled
-                                title="Cadastro de cliente será integrado em uma próxima etapa"
+                                disabled={unavailable || readOnly}
+                                onClick={() => setActiveModal("createCustomer")}
                             >
                                 <FaPlus />
                                 Criar Cliente
@@ -114,7 +127,8 @@ const ServiceOrderFormPage = () => {
                         <button
                             type="button"
                             className="service-order-select service-order-select--customer"
-                            onClick={() => setIsCustomerModalOpen(true)}
+                            onClick={() => setActiveModal("customer")}
+                            disabled={unavailable || readOnly}
                         >
                             {serviceOrder.customer ? (
                                 <div className="service-order-select__selected-customer">
@@ -123,9 +137,7 @@ const ServiceOrderFormPage = () => {
                                     </strong>
 
                                     <span>
-                                        {serviceOrder.customer.tipo === "PJ"
-                                            ? "CNPJ"
-                                            : "CPF"}
+                                        {serviceOrder.customer.tipo === "PJ" ? "CNPJ" : serviceOrder.customer.tipo === "PF" ? "CPF" : "Documento"}
                                         : {serviceOrder.customer.cpfCnpj || "Não informado"}
                                     </span>
                                 </div>
@@ -143,16 +155,16 @@ const ServiceOrderFormPage = () => {
                         <button
                             type="button"
                             className="service-order-item-row"
-                            disabled
-                            title="Adição de serviços será implementada posteriormente"
+                            disabled={unavailable}
+                            onClick={() => setActiveModal("services")}
                         >
                             <div className="service-order-item-row__description">
                                 <strong>Serviços</strong>
-                                <span>Nenhum serviço adicionado</span>
+                                <span>{serviceOrder.services.length ? serviceOrder.services.length + " serviço(s) · Subtotal: " + formatMoney(financial.subtotal) : "Nenhum serviço adicionado"}</span>
                             </div>
 
                             <div className="service-order-item-row__action">
-                                <span>Adicionar</span>
+                                <span>{readOnly ? "Consultar" : serviceOrder.services.length ? "Editar" : "Adicionar"}</span>
                                 <FaChevronRight />
                             </div>
                         </button>
@@ -169,12 +181,12 @@ const ServiceOrderFormPage = () => {
                         <button
                             type="button"
                             className="service-order-item-row"
-                            disabled
-                            title="Aplicação de desconto será implementada posteriormente"
+                            disabled={unavailable}
+                            onClick={() => setActiveModal("discount")}
                         >
                             <div className="service-order-item-row__description">
                                 <strong>Desconto</strong>
-                                <span>Nenhum desconto aplicado</span>
+                                <span>{serviceOrder.discount ? (serviceOrder.discount.type === "PERCENTUAL" ? serviceOrder.discount.value + "% · " : "") + formatMoney(financial.discount) : "Nenhum desconto aplicado"}</span>
                             </div>
 
                             <FaPlus />
@@ -183,8 +195,10 @@ const ServiceOrderFormPage = () => {
 
                     <section className="service-order-total">
                         <strong>Total</strong>
-                        <span>R$ 0,00</span>
+                        <span aria-live="polite">{formatMoney(financial.total)}</span>
                     </section>
+
+                    <p className="service-order-financial-note">{serviceOrder.official ? "Valores confirmados pelo servidor." : "Prévia dos valores. O valor definitivo será confirmado ao salvar."}</p>
 
                     <section className="service-order-details">
                         <h2>Detalhes</h2>
@@ -193,12 +207,12 @@ const ServiceOrderFormPage = () => {
                             <button
                                 type="button"
                                 className="service-order-item-row"
-                                disabled
-                                title="Configuração de condições de pagamento será implementada posteriormente"
+                                disabled={unavailable}
+                                onClick={() => setActiveModal("condition")}
                             >
                                 <div className="service-order-item-row__description">
                                     <strong>Condições de pagamento</strong>
-                                    <span>Não definidas</span>
+                                    <span>{serviceOrder.paymentCondition?.condition === "PARCELADO" ? "Parcelado em " + serviceOrder.paymentCondition.installments + " vez(es) · Entrada: " + formatMoney(moneyCents(serviceOrder.paymentCondition.entry || 0)) : serviceOrder.paymentCondition?.condition === "A_VISTA" ? "À vista" : "Não definidas"}</span>
                                 </div>
 
                                 <FaPlus />
@@ -207,12 +221,12 @@ const ServiceOrderFormPage = () => {
                             <button
                                 type="button"
                                 className="service-order-item-row"
-                                disabled
-                                title="Seleção de meios de pagamento será implementada posteriormente"
+                                disabled={unavailable}
+                                onClick={() => setActiveModal("methods")}
                             >
                                 <div className="service-order-item-row__description">
                                     <strong>Meios de pagamento</strong>
-                                    <span>Nenhum meio selecionado</span>
+                                    <span>{serviceOrder.paymentMethods.map((method) => PAYMENT_METHODS[method] || method).join(", ") || "Nenhum meio selecionado"}</span>
                                 </div>
 
                                 <FaChevronRight />
@@ -229,25 +243,35 @@ const ServiceOrderFormPage = () => {
                         </div>
                     </section>
 
+                    {!loading && !loadError && editable && validationErrors.length > 0 && <ul className="service-order-validation" aria-label="Dados pendentes">{validationErrors.map((message) => <li key={message}>{message}</li>)}</ul>}
                     <footer className="service-order-form-page__footer">
                         <button
                             type="button"
                             className="service-order-save-button"
-                            disabled={!serviceOrder.customer || serviceOrder.services.length === 0}
+                            disabled={unavailable || readOnly || validationErrors.length > 0}
+                            onClick={handleSave}
                         >
-                            {isEditMode
-                                ? "SALVAR ALTERAÇÕES"
-                                : "SALVAR ORDEM DE SERVIÇO"}
+                            {saving ? "SALVANDO..." : isEditMode ? "SALVAR ALTERAÇÕES" : "SALVAR ORDEM DE SERVIÇO"}
                         </button>
                     </footer>
                 </div>
             </div>
 
-            <CustomerSelectionModal
-                isOpen={isCustomerModalOpen}
-                onClose={() => setIsCustomerModalOpen(false)}
-                onSelect={handleCustomerSelect}
-            />
+            {activeModal === "customer" && <CustomerSelectionModal isOpen onClose={() => setActiveModal(null)} onSelect={confirm("customer")} />}
+            {activeModal === "createCustomer" && <RegisterCustomerModal isOpen
+                onClose={() => setActiveModal((current) => current === "createCustomer" ? null : current)}
+                onSuccessCallback={handleCustomerCreated} />}
+            {activeModal === "services" && <ServicesModal value={serviceOrder.services} onClose={() => setActiveModal(null)} onConfirm={confirm("services")} readOnly={readOnly} />}
+            {activeModal === "discount" && <DiscountModal value={serviceOrder.discount} subtotal={preview.subtotal} onClose={() => setActiveModal(null)} onConfirm={confirm("discount")} readOnly={readOnly} />}
+            {activeModal === "condition" && <PaymentConditionModal value={serviceOrder.paymentCondition} methods={serviceOrder.paymentMethods} total={preview.total} onClose={() => setActiveModal(null)} onConfirm={confirm("paymentCondition")} readOnly={readOnly} />}
+            {activeModal === "methods" && <PaymentMethodsModal value={serviceOrder.paymentMethods} onClose={() => setActiveModal(null)} onConfirm={confirm("paymentMethods")} readOnly={readOnly} />}
+            {blocker.state === "blocked" && <Modal isOpen onClose={() => blocker.reset()} ariaLabel="Alterações não salvas">
+                <div className="order-modal"><h2>{saving ? "Salvamento em andamento" : "Alterações não salvas"}</h2>
+                    <p>{saving ? "Aguarde a conclusão do salvamento antes de sair." : "Deseja sair e descartar as alterações não salvas desta OS?"}</p>
+                    <div className="order-modal__actions"><button type="button" onClick={() => blocker.reset()}>Continuar na OS</button>
+                    {!saving && <button type="button" onClick={() => blocker.proceed()}>Sair sem salvar</button>}</div>
+                </div>
+            </Modal>}
         </main>
     );
 };

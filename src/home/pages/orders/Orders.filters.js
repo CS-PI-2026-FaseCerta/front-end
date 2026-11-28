@@ -1,14 +1,6 @@
-export const ordersFilters = [
-    {
-        key: "status",
-        label: "Status",
-        type: "select",
-        placeholder: "Todos os status",
-        defaultValue: "",
-        options: [
-            { value: "Finalizado", label: "Finalizado" },
-            { value: "Em execução", label: "Em execução" },
-            { value: "Aberto", label: "Aberto" },
-        ],
-    },
-];
+import { STATUS_LABELS } from "../serviceorder/serviceOrderModel";
+
+export const ordersFilters = [{
+    key: "status", label: "Status", type: "select", placeholder: "Todos os status", defaultValue: "",
+    options: Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })),
+}];

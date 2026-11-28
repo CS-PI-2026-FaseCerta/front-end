@@ -13,7 +13,7 @@ const sampleToken = () => {
     iat: Math.floor(Date.now() / 1000) - 10,
     exp: Math.floor(Date.now() / 1000) + 3600,
   };
-  return `header.${btoa(JSON.stringify(payload))}.signature`;
+  return `header.${btoa(JSON.stringify(payload)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_")}.signature`;
 };
 
 beforeEach(() => { jest.resetAllMocks(); localStorage.clear(); sessionStorage.clear(); });

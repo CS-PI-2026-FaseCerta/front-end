@@ -92,6 +92,7 @@ const CustomerSelectionModal = ({
         <Modal
             isOpen={isOpen}
             onClose={onClose}
+            ariaLabel="Selecionar Cliente"
         >
             <div className="customer-selection-modal">
                 <header className="customer-selection-modal__header">

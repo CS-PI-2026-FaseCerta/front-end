@@ -1,10 +1,12 @@
 import "./App.css";
 
 import {
-  BrowserRouter,
+  createBrowserRouter,
+  createRoutesFromElements,
+  RouterProvider,
+  Outlet,
   Navigate,
   Route,
-  Routes,
   useNavigate,
 } from "react-router-dom";
 import ProtectedRoute from "./home/components/protectedRoute.jsx";
@@ -78,12 +80,8 @@ function FinanceListRoute({ type }) {
   return null;
 }
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <AuthSessionMonitor />
-        <Routes>
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<><AuthSessionMonitor /><Outlet /></>}>
           {/* Redirect raiz */}
           <Route path="/" element={<Navigate to={AppRoutes.Dashboard} replace />} />
 
@@ -286,10 +284,11 @@ function App() {
             path="*"
             element={<Navigate to="/" replace />}
           />
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+  </Route>
+));
+
+function App() {
+  return <div className="App"><RouterProvider router={router} /></div>;
 }
 
 export default App;

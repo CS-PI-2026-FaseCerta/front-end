@@ -340,3 +340,9 @@ button.service-order-item-row:disabled {
         font-size: 1.25rem;
     }
 }
+.service-order-financial-note { margin: -0.4rem 0 0; color: var(--color-text-secondary); font-size: 0.8rem; }
+.service-order-validation { margin: 0; padding-left: 1.25rem; color: var(--color-text-secondary); font-size: 0.85rem; }
+.service-order-item-row:focus-visible, .service-order-select:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.service-order-item-row__description span { overflow-wrap: anywhere; }
+.service-order-total span { overflow-wrap: anywhere; min-width: 0; }
+.service-order-text-button:not(:disabled) { cursor: pointer; }

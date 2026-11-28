@@ -6,7 +6,7 @@ const token = (role) => {
     sub: "5e0d9c1f-94c8-4db6-98d3-962f9a26f488", role,
     iat: Math.floor(Date.now() / 1000) - 5, exp: Math.floor(Date.now() / 1000) + 3600,
   };
-  return `header.${btoa(JSON.stringify(payload))}.signature`;
+  return `header.${btoa(JSON.stringify(payload)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_")}.signature`;
 };
 
 beforeEach(() => { window.localStorage.clear(); window.sessionStorage.clear(); });

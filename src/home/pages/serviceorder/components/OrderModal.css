@@ -1,0 +1,23 @@
+.order-modal { display: flex; flex-direction: column; gap: 1rem; color: var(--color-text-primary); }
+.order-modal h2 { margin: 0 2.5rem 0.5rem 0; font-size: 1.3rem; }
+.order-modal h3, .order-modal p { margin: 0; }
+.order-modal fieldset { display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: 10px; min-width: 0; }
+.order-modal label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; }
+.order-modal input, .order-modal select, .order-modal textarea { box-sizing: border-box; width: 100%; min-height: 42px; padding: 0.6rem; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface-muted); color: var(--color-text-primary); font: inherit; }
+.order-modal textarea { resize: vertical; }
+.order-modal button { min-height: 40px; padding: 0.55rem 0.85rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-muted); color: var(--color-text-primary); font: inherit; cursor: pointer; }
+.order-modal button:disabled { opacity: 0.6; cursor: not-allowed; }
+.order-modal button.order-modal__primary { background: var(--color-primary); color: var(--color-surface); }
+.order-modal__actions, .order-modal__paging { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+.order-modal__columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.order-modal__catalog { display: flex; flex-direction: column; gap: 0.5rem; max-height: 230px; overflow-y: auto; }
+.order-modal__catalog button { text-align: left; display: flex; flex-direction: column; gap: 0.2rem; }
+.order-modal__catalog span, .order-modal__hint { font-size: 0.85rem; color: var(--color-text-secondary); }
+.order-modal__error, .service-order-feedback--error { color: var(--color-danger, #b42318); }
+.order-modal__item { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: 10px; }
+.order-modal__item h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.order-modal label.order-modal__checkbox { flex-direction: row; align-items: center; gap: 0.65rem; }
+.order-modal__checkbox input { width: 20px; min-height: 20px; }
+.order-modal__methods { display: flex; flex-direction: column; gap: 0.75rem; }
+.order-modal :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+@media (max-width: 480px) { .order-modal__columns { grid-template-columns: 1fr; } .order-modal__actions button { flex: 1; } }
