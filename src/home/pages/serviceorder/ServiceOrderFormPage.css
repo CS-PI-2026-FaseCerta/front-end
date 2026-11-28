@@ -295,6 +295,33 @@ button.service-order-item-row:disabled {
     cursor: not-allowed;
 }
 
+.service-order-select--customer {
+    cursor: pointer;
+    transition: border-color 160ms ease;
+}
+
+.service-order-select--customer:hover {
+    border-color: var(--color-primary);
+}
+
+.service-order-select__selected-customer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.service-order-select__selected-customer strong {
+    color: var(--color-text-primary);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.service-order-select__selected-customer span {
+    color: var(--color-text-secondary);
+    font-size: 0.78rem;
+}
+
 @media (max-width: 640px) {
     .service-order-form-page {
         padding: 5.75rem 0.75rem 1.5rem;

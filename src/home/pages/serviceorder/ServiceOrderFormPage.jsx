@@ -1,6 +1,10 @@
+import React, { useState } from "react";
+import {
+    useNavigate,
+    useParams,
+    useLocation,
+} from "react-router-dom";
 
-import React from "react";
-import { useNavigate, useParams, useLocation } from "react-router-dom";
 import {
     FaArrowLeft,
     FaChevronDown,
@@ -8,6 +12,8 @@ import {
     FaCreditCard,
     FaPlus,
 } from "react-icons/fa";
+
+import CustomerSelectionModal from "./components/CustomerSelectionModal";
 
 import "./ServiceOrderFormPage.css";
 
@@ -18,6 +24,16 @@ const ServiceOrderFormPage = () => {
 
     const isEditMode = Boolean(id);
 
+    const [serviceOrder, setServiceOrder] = useState({
+        customer: null,
+        services: [],
+        discount: null,
+        paymentCondition: null,
+        paymentMethods: [],
+    });
+
+    const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
+
     const handleBack = () => {
         if (location.key === "default") {
             navigate("/pedidos", { replace: true });
@@ -25,6 +41,15 @@ const ServiceOrderFormPage = () => {
         }
 
         navigate(-1);
+    };
+
+    const handleCustomerSelect = (customer) => {
+        setServiceOrder((current) => ({
+            ...current,
+            customer,
+        }));
+
+        setIsCustomerModalOpen(false);
     };
 
     return (
@@ -79,7 +104,7 @@ const ServiceOrderFormPage = () => {
                                 type="button"
                                 className="service-order-text-button"
                                 disabled
-                                title="Integração de cadastro de cliente será adicionada posteriormente"
+                                title="Cadastro de cliente será integrado em uma próxima etapa"
                             >
                                 <FaPlus />
                                 Criar Cliente
@@ -89,12 +114,26 @@ const ServiceOrderFormPage = () => {
                         <button
                             type="button"
                             className="service-order-select service-order-select--customer"
-                            disabled
-                            title="Seleção de cliente será implementada posteriormente"
+                            onClick={() => setIsCustomerModalOpen(true)}
                         >
-                            <span className="service-order-select__placeholder">
-                                Selecione um cliente
-                            </span>
+                            {serviceOrder.customer ? (
+                                <div className="service-order-select__selected-customer">
+                                    <strong>
+                                        {serviceOrder.customer.name}
+                                    </strong>
+
+                                    <span>
+                                        {serviceOrder.customer.tipo === "PJ"
+                                            ? "CNPJ"
+                                            : "CPF"}
+                                        : {serviceOrder.customer.cpfCnpj || "Não informado"}
+                                    </span>
+                                </div>
+                            ) : (
+                                <span className="service-order-select__placeholder">
+                                    Selecione um cliente
+                                </span>
+                            )}
 
                             <FaChevronDown />
                         </button>
@@ -194,7 +233,7 @@ const ServiceOrderFormPage = () => {
                         <button
                             type="button"
                             className="service-order-save-button"
-                            disabled
+                            disabled={!serviceOrder.customer || serviceOrder.services.length === 0}
                         >
                             {isEditMode
                                 ? "SALVAR ALTERAÇÕES"
@@ -203,6 +242,12 @@ const ServiceOrderFormPage = () => {
                     </footer>
                 </div>
             </div>
+
+            <CustomerSelectionModal
+                isOpen={isCustomerModalOpen}
+                onClose={() => setIsCustomerModalOpen(false)}
+                onSelect={handleCustomerSelect}
+            />
         </main>
     );
 };
