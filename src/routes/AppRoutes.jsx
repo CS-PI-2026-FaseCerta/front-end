@@ -1,3 +1,4 @@
+
 export const Login = "/login";
 export const UserRegistration = "/cadastroUsuario";
 export const ChangePassword = "/alterarSenha";
@@ -27,6 +28,7 @@ export const Relatorios = "/relatorios";
 export const Configuracoes = "/configuracoes";
 export const OrdensServico = "/ordens-servico";
 export const OrdensServicoNovo = "/os/novo";
+export const OrdensServicoEditar = "/os/:id/editar";
 
 export const FinanceiroDespesasNova = "/financeiro/despesas/nova";
 export const Calendario = "/calendario";

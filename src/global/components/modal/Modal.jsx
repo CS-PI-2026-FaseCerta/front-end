@@ -1,23 +1,28 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { FaTimes } from "react-icons/fa";
 import FocusTrap from "focus-trap-react";
 import "./Modal.css";
 
-export default function Modal({ isOpen, onClose, children }) {
+const openModals = new Set();
+let originalOverflow = "";
+
+export default function Modal({ isOpen, onClose, children, ariaLabel }) {
+  const modalId = useRef(Symbol("modal"));
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!isOpen) return;
+    const currentId = modalId.current;
+    if (!openModals.size) originalOverflow = document.body.style.overflow;
+    openModals.add(currentId);
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      openModals.delete(currentId);
+      if (!openModals.size) document.body.style.overflow = originalOverflow;
     };
   }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && [...openModals].pop() === modalId.current) {
         onClose?.();
       }
     };
@@ -33,7 +38,7 @@ export default function Modal({ isOpen, onClose, children }) {
 
   return (
     <FocusTrap active={isOpen}>
-      <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={ariaLabel} onClick={onClose}>
         <div 
           className="modal-panel" 
           onClick={(e) => e.stopPropagation()}
@@ -41,7 +46,8 @@ export default function Modal({ isOpen, onClose, children }) {
           <button 
             className="modal-close" 
             type="button"  
-            onClick={onClose} 
+            onClick={onClose}
+            disabled={!onClose}
             aria-label="Fechar"
           >
             <FaTimes size={18} />

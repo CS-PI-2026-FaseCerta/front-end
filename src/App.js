@@ -1,10 +1,12 @@
 import "./App.css";
 
 import {
-  BrowserRouter,
+  createBrowserRouter,
+  createRoutesFromElements,
+  RouterProvider,
+  Outlet,
   Navigate,
   Route,
-  Routes,
   useNavigate,
 } from "react-router-dom";
 import ProtectedRoute from "./home/components/protectedRoute.jsx";
@@ -19,12 +21,12 @@ import RecoverPassword from "./auth/pages/recoverpassword/RecoverPassword.jsx";
 import PaymentMethods from "./auth/pages/paymentMethods/PaymentMethods.jsx";
 import PaymentTerms from "./auth/pages/paymentTerms/PaymentTerms.jsx";
 import OrderSummaryPage from "./home/pages/orders/OrderSummaryPage.jsx";
+import ServiceOrderFormPage from "./home/pages/serviceorder/ServiceOrderFormPage.jsx";
 
 import RegisterCity from "./form/pages/registercity/RegisterCity.jsx";
 import ServiceInsert from "./form/pages/ServiceInsert/ServiceInsert.jsx";
 
 import SectionPage from "./home/pages/SectionPage.jsx";
-
 
 import UserRegistration from "./auth/pages/UserRegistration/UserRegistration.jsx";
 import LoadingOverlay from "./global/components/loading/LoadingOverlay.jsx";
@@ -78,12 +80,8 @@ function FinanceListRoute({ type }) {
   return null;
 }
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <AuthSessionMonitor />
-        <Routes>
+const router = createBrowserRouter(createRoutesFromElements(
+  <Route element={<><AuthSessionMonitor /><Outlet /></>}>
           {/* Redirect raiz */}
           <Route path="/" element={<Navigate to={AppRoutes.Dashboard} replace />} />
 
@@ -124,8 +122,8 @@ function App() {
           <Route
             path={AppRoutes.RegisterClient}
             element={<ProtectedRoute>
-                            <RegisterCustomer />
-                    </ProtectedRoute>}
+              <RegisterCustomer />
+            </ProtectedRoute>}
           />
 
           <Route
@@ -159,9 +157,9 @@ function App() {
             {/* Listas principais */}
             <Route
               path={AppRoutes.Clientes}
-              element={ <ProtectedRoute>
-                           <CustomersListPage />
-                       </ProtectedRoute>}
+              element={<ProtectedRoute>
+                <CustomersListPage />
+              </ProtectedRoute>}
             />
 
             <Route
@@ -205,15 +203,12 @@ function App() {
 
             <Route
               path={AppRoutes.OrdensServicoNovo}
-              element={
-                <SectionPage
-                  eyebrow="Fallback temporário"
-                  title="Criar OS"
-                  description="Ainda não existe uma página de formulário dedicada para abertura de ordem de serviço."
-                  ctaLabel="Voltar ao painel"
-                  ctaPath="/dashboard"
-                />
-              }
+              element={<ServiceOrderFormPage />}
+            />
+
+            <Route
+              path={AppRoutes.OrdensServicoEditar}
+              element={<ServiceOrderFormPage />}
             />
 
             <Route
@@ -263,7 +258,7 @@ function App() {
             <Route
               path={AppRoutes.FinanceiroDespesas}
               element={
-                <ProtectedRoute allowedProfiles={["gestor","admin"]}>
+                <ProtectedRoute allowedProfiles={["gestor", "admin"]}>
                   <FinanceListRoute type="expenses" />
                 </ProtectedRoute>
               }
@@ -277,7 +272,7 @@ function App() {
             <Route
               path={AppRoutes.FinanceiroDespesasNova}
               element={
-                <ProtectedRoute allowedProfiles={["gestor","admin"]}>
+                <ProtectedRoute allowedProfiles={["gestor", "admin"]}>
                   <NewExpense />
                 </ProtectedRoute>
               }
@@ -289,10 +284,11 @@ function App() {
             path="*"
             element={<Navigate to="/" replace />}
           />
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+  </Route>
+));
+
+function App() {
+  return <div className="App"><RouterProvider router={router} /></div>;
 }
 
 export default App;

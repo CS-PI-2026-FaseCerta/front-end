@@ -240,7 +240,7 @@ const GenericListPage = ({
   const isRealEmpty = !loading && !error && !hasRealData;
   const showTableState = !loading && !error && hasRealData;
   const showFooter = showTableState;
-  const showToolbar = !loading && !error && !isRealEmpty;
+  const showToolbar = hasQuery || (!loading && !error && !isRealEmpty);
   const tableEmptyLabel = hasQuery
     ? "Nenhum resultado encontrado"
     : "Sem dados para exibir.";
