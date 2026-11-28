@@ -1,12 +1,24 @@
 import React from "react";
-import { FaPen, FaClipboardList, FaPlus, FaTrash } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import {
+    FaPen,
+    FaClipboardList,
+    FaPlus,
+    FaTrash,
+} from "react-icons/fa";
+
 import GenericListPage from "../../../global/components/lists/GenericListPage";
 import { ordersMockData } from "./Orders.mock";
 import { ordersColumns } from "./Orders.columns";
 import { ordersFilters } from "./Orders.filters";
 
 const OrdersListPage = () => {
+    const navigate = useNavigate();
     const items = ordersMockData;
+
+    const handleEdit = (order) => {
+        navigate(`/os/${order.id}/editar`);
+    };
 
     return (
         <GenericListPage
@@ -34,7 +46,7 @@ const OrdersListPage = () => {
                     title: "Editar",
                     icon: FaPen,
                     iconOnly: true,
-                    onClick: () => { },
+                    onClick: handleEdit,
                     variant: "ghost",
                 },
                 {
